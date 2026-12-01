@@ -38,3 +38,26 @@ code-audit 的 CLI 基础是健康的：有 `--help`、明确的退出码（0/1/
 
 - code-audit 的主要消费者是本地开发者还是 CI？若 CI 为主，CA-02 应升为 P1；若本地为主，CA-01/CA-03 优先。
 - 是否允许引入 ANSI 着色依赖？当前零依赖风格明显，建议手写 ANSI 或仅在 TTY 输出，不新增运行时依赖。
+
+## 修复记录（2026-12-02）
+
+状态：CA-01～CA-06 全部完成，保持原有默认输出与退出码（0/1/2）不变。
+
+| 编号 | 状态 | 实现 | 验收证据 |
+|---|---|---|---|
+| CA-01 | 完成 | `runAudit` 增加 `onCheckStart/onCheckEnd` 回调；CLI `--progress` 在 stderr 输出 `[running] id (i/n)` 与 `[done] id status ms`，默认仍只在结束后打印 | 临时仓库 3 检查实测：`slow` 检查 1.2s 前先输出 `[running] slow (2/3)`，再输出 `[done]` |
+| CA-02 | 完成 | `--json` 输出 `{generatedAt,repoPath,profile,git,overall,summary,checks,reportPath}`；`--quiet` 抑制元数据与通过项，只保留失败项和汇总 | JSON 可被 Python `json.load` 解析；quiet 输出无 `[passed]` 行；退出码不变 |
+| CA-03 | 完成 | 每个失败项追加 `evidence: <outDir>/<stderrPath>`；`--verbose` 追加 stderr 最后 20 行 | 失败检查输出证据路径，`--verbose` 显示 `boom evidence` |
+| CA-04 | 完成 | 新增 `--list-profiles` 输出 profile 与检查 ID；未知 profile 错误列出 `available: ...` | `--list-profiles` 输出 `fast: ok`、`full: ok, slow, fail`；`missing` 退出 2 并列出可用 profile |
+| CA-05 | 完成 | 新增 `code-audit init` 与 `code-audit validate`；init 优先从 `package.json` 的 `typecheck/build/test/lint` 生成检查，缺失时生成非必需 `git status --short`；不覆盖已有配置 | 空仓库 init 生成配置、validate 退出 0；二次 init 退出 2 且不覆盖 |
+| CA-06 | 完成 | 仅当 stdout 为 TTY 且未设置 `NO_COLOR` 时对 status/overall 着色；管道与 CI 保持纯文本 | PTY 输出含 ANSI；`--quiet` 管道输出 ANSI 计数 0 |
+
+验证命令与结果：
+
+- `npm run typecheck`：通过。
+- `npm run build`：通过。
+- `npm test`：20 个测试全部通过（新增进度回调、profile 错误 listing 测试）。
+- `node dist/cli.js --help`：退出 0；`--version` 正常。
+- 临时仓库：`--json --progress`、`--quiet`、`--verbose`、`init`、`validate`、`--list-profiles` 均实测通过。
+
+保留项：`--progress` 只展示检查级开始/结束，不转发子进程 stdout 的实时行；若后续需要逐行进度，应在 `runCheck` 内增加节流回调，避免高频 IO 拖慢检查。
