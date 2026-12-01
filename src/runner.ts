@@ -24,6 +24,10 @@ export interface RunAuditOptions {
   outDir: string;
   profile?: string;
   maxOutputBytes?: number;
+  /** Called before a check starts; used by the CLI --progress output. */
+  onCheckStart?: (check: CheckSpec, index: number, total: number) => void;
+  /** Called after a check finishes; used by the CLI --progress output. */
+  onCheckEnd?: (result: CheckResult, index: number, total: number) => void;
 }
 
 interface CollectedOutput {
@@ -74,7 +78,11 @@ function selectChecks(config: AuditConfig, profile: string | undefined): CheckSp
   if (profile === undefined) return config.checks;
 
   const selectedProfile = config.profiles?.[profile];
-  if (!selectedProfile) throw new ConfigError(`unknown profile: ${profile}`);
+  if (!selectedProfile) {
+    const available = Object.keys(config.profiles ?? {});
+    const suffix = available.length > 0 ? ` (available: ${available.join(', ')})` : ' (config has no profiles)';
+    throw new ConfigError(`unknown profile: ${profile}${suffix}`);
+  }
 
   return selectedProfile.map((id) => {
     const check = config.checks.find((candidate) => candidate.id === id);
@@ -253,10 +261,12 @@ export async function runAudit(options: RunAuditOptions): Promise<AuditReport> {
   const git = await readGitInfo(repoPath);
   const checks: CheckResult[] = [];
   const evidence: EvidenceFile[] = [];
-  for (const check of selectedChecks) {
+  for (const [index, check] of selectedChecks.entries()) {
+    options.onCheckStart?.(check, index, selectedChecks.length);
     const execution = await runCheck(repoPath, outDir, check, maxOutputBytes);
     checks.push(execution.result);
     evidence.push(...execution.evidence);
+    options.onCheckEnd?.(execution.result, index, selectedChecks.length);
   }
 
   const overall: AuditReport['overall'] = checks.every((check) => !check.required || check.status === 'passed')
