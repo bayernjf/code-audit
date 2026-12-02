@@ -60,4 +60,6 @@ code-audit 的 CLI 基础是健康的：有 `--help`、明确的退出码（0/1/
 - `node dist/cli.js --help`：退出 0；`--version` 正常。
 - 临时仓库：`--json --progress`、`--quiet`、`--verbose`、`init`、`validate`、`--list-profiles` 均实测通过。
 
-保留项：`--progress` 只展示检查级开始/结束，不转发子进程 stdout 的实时行；若后续需要逐行进度，应在 `runCheck` 内增加节流回调，避免高频 IO 拖慢检查。
+保留项已关闭：`--progress` 现在除检查级 `[running]/[done]` 外，还会实时转发子进程 stdout/stderr 的完整行，每检查最多 200 行；超出后提示证据日志位置。`runner.ts` 的 `onCheckOutput` 按行回调，证据文件仍完整保留；`--json` 的 stdout 不受影响。
+
+验证：`npm run typecheck` 通过；`npm test` 3 文件 21 测试通过；临时仓库 `--progress` 实测输出 `[live] alpha`、`[live] beta` 后才出现 `[done]`。

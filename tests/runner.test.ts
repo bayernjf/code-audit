@@ -194,6 +194,38 @@ describe('runAudit', () => {
     ).rejects.toThrow(/available: fast, full/);
   });
 
+  it('emits live stdout lines before the check ends', async () => {
+    const repo = await tempRepo();
+    await writeFile(
+      join(repo, 'audit.config.json'),
+      JSON.stringify({
+        version: 1,
+        checks: [
+          {
+            id: 'live',
+            argv: [
+              process.execPath,
+              '-e',
+              'console.log("first"); setTimeout(() => console.log("second"), 80)',
+            ],
+          },
+        ],
+      }),
+    );
+    const events: string[] = [];
+    await runAudit({
+      repoPath: repo,
+      configPath: join(repo, 'audit.config.json'),
+      outDir: join(repo, '.code-audit'),
+      onCheckOutput: (check, stream, line) => events.push(`output:${check.id}:${stream}:${line}`),
+      onCheckEnd: (result) => events.push(`end:${result.id}:${result.status}`),
+    });
+
+    expect(events).toContain('output:live:stdout:first');
+    expect(events).toContain('output:live:stdout:second');
+    expect(events.indexOf('output:live:stdout:first')).toBeLessThan(events.indexOf('end:live:passed'));
+  });
+
   it('emits start and end callbacks around each check', async () => {
     const repo = await tempRepo();
     await writeFile(

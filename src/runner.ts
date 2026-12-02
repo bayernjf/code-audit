@@ -28,6 +28,8 @@ export interface RunAuditOptions {
   onCheckStart?: (check: CheckSpec, index: number, total: number) => void;
   /** Called after a check finishes; used by the CLI --progress output. */
   onCheckEnd?: (result: CheckResult, index: number, total: number) => void;
+  /** Called for each complete stdout/stderr line while a check is running. */
+  onCheckOutput?: (check: CheckSpec, stream: 'stdout' | 'stderr', line: string) => void;
 }
 
 interface CollectedOutput {
@@ -91,11 +93,35 @@ function selectChecks(config: AuditConfig, profile: string | undefined): CheckSp
   });
 }
 
+interface LineEmitter {
+  push: (chunk: Buffer | string) => void;
+  flush: () => void;
+}
+
+function createLineEmitter(onLine: (line: string) => void): LineEmitter {
+  let pending = '';
+  return {
+    push(chunk) {
+      pending += Buffer.isBuffer(chunk) ? chunk.toString('utf8') : chunk;
+      const parts = pending.split(/\r\n|\n|\r/);
+      pending = parts.pop() ?? '';
+      for (const line of parts) {
+        if (line.length > 0) onLine(line);
+      }
+    },
+    flush() {
+      if (pending.length > 0) onLine(pending);
+      pending = '';
+    },
+  };
+}
+
 async function runCheck(
   repoPath: string,
   outDir: string,
   check: CheckSpec,
   maxOutputBytes: number,
+  onOutput?: (stream: 'stdout' | 'stderr', line: string) => void,
 ): Promise<CheckExecution> {
   const cwd = resolveInside(repoPath, check.cwd ?? '.');
   const startedAt = process.hrtime.bigint();
@@ -138,14 +164,26 @@ async function runCheck(
       return;
     }
 
-    child.stdout?.on('data', (chunk: Buffer | string) => appendOutput(stdout, chunk, maxOutputBytes));
-    child.stderr?.on('data', (chunk: Buffer | string) => appendOutput(stderr, chunk, maxOutputBytes));
+    const stdoutLines = createLineEmitter((line) => onOutput?.('stdout', line));
+    const stderrLines = createLineEmitter((line) => onOutput?.('stderr', line));
+    child.stdout?.on('data', (chunk: Buffer | string) => {
+      appendOutput(stdout, chunk, maxOutputBytes);
+      stdoutLines.push(chunk);
+    });
+    child.stderr?.on('data', (chunk: Buffer | string) => {
+      appendOutput(stderr, chunk, maxOutputBytes);
+      stderrLines.push(chunk);
+    });
 
     child.on('error', (error) => {
       errorMessage = error.message;
       finish(null, null);
     });
-    child.on('close', (code, childSignal) => finish(code, childSignal));
+    child.on('close', (code, childSignal) => {
+      stdoutLines.flush();
+      stderrLines.flush();
+      finish(code, childSignal);
+    });
 
     const timeout = check.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     timer = setTimeout(() => {
@@ -263,7 +301,9 @@ export async function runAudit(options: RunAuditOptions): Promise<AuditReport> {
   const evidence: EvidenceFile[] = [];
   for (const [index, check] of selectedChecks.entries()) {
     options.onCheckStart?.(check, index, selectedChecks.length);
-    const execution = await runCheck(repoPath, outDir, check, maxOutputBytes);
+    const execution = await runCheck(repoPath, outDir, check, maxOutputBytes, (stream, line) => {
+      options.onCheckOutput?.(check, stream, line);
+    });
     checks.push(execution.result);
     evidence.push(...execution.evidence);
     options.onCheckEnd?.(execution.result, index, selectedChecks.length);

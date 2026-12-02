@@ -20,7 +20,7 @@ Options:
   --config <path>    audit config, relative to repo (default: audit.config.json)
   --profile <name>   run only the checks listed in the named config profile
   --out <path>       output directory, relative to repo (default: .code-audit)
-  --progress         print [running]/[done] check progress on stderr
+  --progress         print [running]/[done] and live child output (first 200 lines/check) on stderr
   --verbose          print the stderr tail of failed checks
   --json             stdout is one machine-readable JSON summary
   --quiet            suppress per-check and metadata lines; keep failures/summary
@@ -174,10 +174,13 @@ function summaryJson(report: AuditReport): string {
   }, null, 2)}\n`;
 }
 
+const MAX_PROGRESS_LINES_PER_CHECK = 200;
+
 async function runCommand(options: CliOptions): Promise<void> {
   const repoPath = resolve(options.repo);
   const configPath = resolve(repoPath, options.config);
   const outDir = resolve(repoPath, options.out);
+  const progressLines = new Map<string, number>();
 
   const report = await runAudit({
     repoPath,
@@ -191,6 +194,19 @@ async function runCommand(options: CliOptions): Promise<void> {
           },
           onCheckEnd: (result, index, total) => {
             process.stderr.write(`[done] ${result.id} ${result.status} ${result.durationMs}ms (${index + 1}/${total})\n`);
+          },
+          onCheckOutput: (check, stream, line) => {
+            const seen = progressLines.get(check.id) ?? 0;
+            if (seen >= MAX_PROGRESS_LINES_PER_CHECK) {
+              if (seen === MAX_PROGRESS_LINES_PER_CHECK) {
+                process.stderr.write(`[${check.id}] ... live output capped; full ${stream} is in the evidence log\n`);
+                progressLines.set(check.id, seen + 1);
+              }
+              return;
+            }
+            const text = line.length > 2000 ? `${line.slice(0, 2000)}...` : line;
+            process.stderr.write(`[${check.id}] ${text}\n`);
+            progressLines.set(check.id, seen + 1);
           },
         }
       : {}),
