@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ConfigError } from '../src/config.js';
 import { runAudit } from '../src/runner.js';
 
 const tempDirs: string[] = [];
@@ -174,13 +173,13 @@ describe('runAudit', () => {
     expect(report.evidence.find((item) => item.stream === 'stdout')?.sha256).toBe(expected);
   });
 
-  it('rejects an unknown profile before running checks', async () => {
+  it('rejects an unknown profile before running checks and lists available profiles', async () => {
     const repo = await tempRepo();
     await writeFile(
       join(repo, 'audit.config.json'),
       JSON.stringify({
         version: 1,
-        profiles: { fast: ['ok'] },
+        profiles: { fast: ['ok'], full: ['ok'] },
         checks: [{ id: 'ok', argv: [process.execPath, '-e', 'process.exit(0)'] }],
       }),
     );
@@ -192,6 +191,35 @@ describe('runAudit', () => {
         outDir: join(repo, '.code-audit'),
         profile: 'release',
       }),
-    ).rejects.toThrow(ConfigError);
+    ).rejects.toThrow(/available: fast, full/);
+  });
+
+  it('emits start and end callbacks around each check', async () => {
+    const repo = await tempRepo();
+    await writeFile(
+      join(repo, 'audit.config.json'),
+      JSON.stringify({
+        version: 1,
+        checks: [
+          { id: 'one', argv: [process.execPath, '-e', 'console.log("one")'] },
+          { id: 'two', argv: [process.execPath, '-e', 'console.log("two")'] },
+        ],
+      }),
+    );
+    const events: string[] = [];
+    await runAudit({
+      repoPath: repo,
+      configPath: join(repo, 'audit.config.json'),
+      outDir: join(repo, '.code-audit'),
+      onCheckStart: (check, index, total) => events.push(`start:${check.id}:${index + 1}/${total}`),
+      onCheckEnd: (result, index, total) => events.push(`end:${result.id}:${result.status}:${index + 1}/${total}`),
+    });
+
+    expect(events).toEqual([
+      'start:one:1/2',
+      'end:one:passed:1/2',
+      'start:two:2/2',
+      'end:two:passed:2/2',
+    ]);
   });
 });
