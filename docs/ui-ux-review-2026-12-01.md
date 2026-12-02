@@ -56,7 +56,7 @@ code-audit 的 CLI 基础是健康的：有 `--help`、明确的退出码（0/1/
 
 - `npm run typecheck`：通过。
 - `npm run build`：通过。
-- `npm test`：20 个测试全部通过（新增进度回调、profile 错误 listing 测试）。
+- `npm test`：21 个测试全部通过（含进度回调、profile 错误 listing 与实时输出用例）。
 - `node dist/cli.js --help`：退出 0；`--version` 正常。
 - 临时仓库：`--json --progress`、`--quiet`、`--verbose`、`init`、`validate`、`--list-profiles` 均实测通过。
 
