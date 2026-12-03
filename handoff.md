@@ -1,4 +1,4 @@
-# code-audit handoff
+# Handoff — code-audit
 
 ## 待办登记（标准）
 
@@ -13,6 +13,17 @@
 <!-- /tier0:todos -->
 
 0.3.0 已推送远端并经 PR #1 合入 `main`（2026-11-29 复核：本地 `dev` 与 `origin/dev` 一致，`origin/main` 含 0.3.0 提交 `305ec6e`）。release 本地实测 6/6 passed。
+
+
+## 文档地图
+
+- 文档入口：`docs/README.md`。
+- 待办入口：本文件 `## 待办登记（标准）`。
+
+## 归档惯例
+
+- 最近 5 条变更保留在本文件；更早记录滚入 `docs/handoff-archive-YYYY-MM-DD.md`。
+- 归档文件冻结只读，不再追加新决策。
 
 ## 当前状态（2026-11-25 复核）
 
