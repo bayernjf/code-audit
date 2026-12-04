@@ -1,5 +1,5 @@
 node_modules/
 dist/
-.code-audit/
+.themis/
 *.log
 .DS_Store

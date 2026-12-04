@@ -37,6 +37,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: code-audit-evidence
-          path: .code-audit/self
+          name: themis-evidence
+          path: .themis/self
           if-no-files-found: warn

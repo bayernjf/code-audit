@@ -1,12 +1,12 @@
-# code-audit CLI UX 评审（2026-12-01）
+# themis CLI UX 评审（2026-12-01）
 
 > 范围：`src/cli.ts`、`src/runner.ts`、`src/report.ts`、`src/sarif.ts` 的命令行输出与报告交付。
 > 方法：`ui-ux-pro-max`（反馈/错误/导航）、`redesign-existing-projects`（内容真实性与状态）。
-> 边界：code-audit 无图形界面；本次评审对象为 CLI 的可发现性、进度反馈、错误可恢复性与机器可读性。未执行真实审计配置。
+> 边界：themis 无图形界面；本次评审对象为 CLI 的可发现性、进度反馈、错误可恢复性与机器可读性。未执行真实审计配置。
 
 ## 结论
 
-code-audit 的 CLI 基础是健康的：有 `--help`、明确的退出码（0/1/2）、逐项 `[status] id (ms)`、汇总 `passed/total`、`required/optional failures`、`overall` 与报告路径；错误区分 `config error` 与普通 `error`。主要体验缺口是**长检查无进度、无机器可读输出、错误只有一行且细节藏在报告里**。它不需要视觉设计，需补齐“运行中可见、失败可定位、结果可集成”。
+themis 的 CLI 基础是健康的：有 `--help`、明确的退出码（0/1/2）、逐项 `[status] id (ms)`、汇总 `passed/total`、`required/optional failures`、`overall` 与报告路径；错误区分 `config error` 与普通 `error`。主要体验缺口是**长检查无进度、无机器可读输出、错误只有一行且细节藏在报告里**。它不需要视觉设计，需补齐“运行中可见、失败可定位、结果可集成”。
 
 ## 发现
 
@@ -16,7 +16,7 @@ code-audit 的 CLI 基础是健康的：有 `--help`、明确的退出码（0/1/
 | CA-02 | P2 | 无 `--json`/`--quiet`，不利于 CI 集成 | 输出为人类可读多行文本；`report.json` 落盘但 stdout 无 JSON | 上层流水线需解析文本或读文件；无法只取退出码静默运行 | 增加 `--json`（stdout 只输出 report 摘要）与 `--quiet`（仅错误/汇总）；保留现有默认 | `--json` 可被 `jq` 解析；`--quiet` 无逐项噪声 |
 | CA-03 | P2 | 失败检查只显示一行 `error`，缺少定位提示 | `src/cli.ts` `check.error` 直接拼接；未提示 `report.json` 中的完整证据/日志路径 | 用户看到失败但不知道去哪看 stderr、证据文件 | 失败行追加 `evidence: <path>` 或汇总后打印“查看 report.json#checks[id]”；提供 `--verbose` 展开 | 每个失败检查都有可点击/可复制的证据路径 |
 | CA-04 | P2 | `--profile` 无列表/校验命令 | `--help` 只说“run only checks in named profile”；无 `list-profiles`；未知 profile 由 config 层报错 | 用户需打开 `audit.config.json` 才知道有哪些 profile | 增加 `--list-profiles` 或 `--help` 中提示 profile 来源；未知 profile 错误列出可用值 | 不打开配置文件也能发现 profile 名称 |
-| CA-05 | P2 | 无配置初始化/校验命令 | 用户需手写 `audit.config.json`；仅有运行时 `ConfigError` | 首次使用门槛高；配置错误要跑一次才暴露 | 增加 `code-audit init` 生成最小配置；`code-audit validate` 只校验不执行 | 新仓库 1 条命令生成可运行配置；validate 退出码 0/2 |
+| CA-05 | P2 | 无配置初始化/校验命令 | 用户需手写 `audit.config.json`；仅有运行时 `ConfigError` | 首次使用门槛高；配置错误要跑一次才暴露 | 增加 `themis init` 生成最小配置；`themis validate` 只校验不执行 | 新仓库 1 条命令生成可运行配置；validate 退出码 0/2 |
 | CA-06 | P2 | 输出无颜色/无 TTY 感知 | 纯 `process.stdout.write`；无 `chalk`/ANSI；成功失败仅靠文字 | 长日志中失败项不醒目；CI 与本地体验相同但可读性一般 | 仅在 TTY 下用 ANSI 着色（绿/黄/红）；`NO_COLOR` 尊重；非 TTY 纯文本 | 本地失败项醒目；管道输出无 ANSI 转义 |
 
 ## 正面证据
@@ -36,7 +36,7 @@ code-audit 的 CLI 基础是健康的：有 `--help`、明确的退出码（0/1/
 
 ## 待确认
 
-- code-audit 的主要消费者是本地开发者还是 CI？若 CI 为主，CA-02 应升为 P1；若本地为主，CA-01/CA-03 优先。
+- themis 的主要消费者是本地开发者还是 CI？若 CI 为主，CA-02 应升为 P1；若本地为主，CA-01/CA-03 优先。
 - 是否允许引入 ANSI 着色依赖？当前零依赖风格明显，建议手写 ANSI 或仅在 TTY 输出，不新增运行时依赖。
 
 ## 修复记录（2026-12-02）
@@ -49,7 +49,7 @@ code-audit 的 CLI 基础是健康的：有 `--help`、明确的退出码（0/1/
 | CA-02 | 完成 | `--json` 输出 `{generatedAt,repoPath,profile,git,overall,summary,checks,reportPath}`；`--quiet` 抑制元数据与通过项，只保留失败项和汇总 | JSON 可被 Python `json.load` 解析；quiet 输出无 `[passed]` 行；退出码不变 |
 | CA-03 | 完成 | 每个失败项追加 `evidence: <outDir>/<stderrPath>`；`--verbose` 追加 stderr 最后 20 行 | 失败检查输出证据路径，`--verbose` 显示 `boom evidence` |
 | CA-04 | 完成 | 新增 `--list-profiles` 输出 profile 与检查 ID；未知 profile 错误列出 `available: ...` | `--list-profiles` 输出 `fast: ok`、`full: ok, slow, fail`；`missing` 退出 2 并列出可用 profile |
-| CA-05 | 完成 | 新增 `code-audit init` 与 `code-audit validate`；init 优先从 `package.json` 的 `typecheck/build/test/lint` 生成检查，缺失时生成非必需 `git status --short`；不覆盖已有配置 | 空仓库 init 生成配置、validate 退出 0；二次 init 退出 2 且不覆盖 |
+| CA-05 | 完成 | 新增 `themis init` 与 `themis validate`；init 优先从 `package.json` 的 `typecheck/build/test/lint` 生成检查，缺失时生成非必需 `git status --short`；不覆盖已有配置 | 空仓库 init 生成配置、validate 退出 0；二次 init 退出 2 且不覆盖 |
 | CA-06 | 完成 | 仅当 stdout 为 TTY 且未设置 `NO_COLOR` 时对 status/overall 着色；管道与 CI 保持纯文本 | PTY 输出含 ANSI；`--quiet` 管道输出 ANSI 计数 0 |
 
 验证命令与结果：

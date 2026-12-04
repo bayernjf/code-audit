@@ -1,4 +1,4 @@
-# AGENTS.md — code-audit 工程规则
+# AGENTS.md — themis 工程规则
 
 本仓是独立的代码审计工具仓。
 

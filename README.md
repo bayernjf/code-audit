@@ -1,4 +1,4 @@
-# code-audit
+# themis
 
 代码审计 + 测试证据跑器。它不是一个“AI 看代码”的产品，而是一条可复现的证据流水线：
 
@@ -13,21 +13,21 @@
 ```bash
 npm install
 npm run build
-node dist/cli.js --repo /path/to/repo --config audit.config.json --out .code-audit
+node dist/cli.js --repo /path/to/repo --config audit.config.json --out .themis
 ```
 
 也可以按 profile 只跑一组检查：
 
 ```bash
-node dist/cli.js --repo . --config audit.config.json --profile fast --out .code-audit/fast
-node dist/cli.js --repo . --config audit.config.json --profile release --out .code-audit/release
+node dist/cli.js --repo . --config audit.config.json --profile fast --out .themis/fast
+node dist/cli.js --repo . --config audit.config.json --profile release --out .themis/release
 ```
 
 也可以本地 link 后使用命令入口：
 
 ```bash
 npm link
-code-audit --repo . --config audit.config.json --out .code-audit
+themis --repo . --config audit.config.json --out .themis
 ```
 
 ## 配置

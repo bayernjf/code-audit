@@ -27,7 +27,7 @@ function report(checks: CheckResult[]): AuditReport {
     version: 1,
     repoPath: '/tmp/example-repo',
     configPath: '/tmp/example-repo/audit.config.json',
-    outDir: '/tmp/example-repo/.code-audit',
+    outDir: '/tmp/example-repo/.themis',
     generatedAt: '2026-11-22T08:00:00.000Z',
     overall: 'failed',
     summary: {
@@ -62,7 +62,7 @@ describe('buildSarif', () => {
 
     expect(sarif.version).toBe('2.1.0');
     expect(sarif.$schema).toContain('sarif-schema-2.1.0.json');
-    expect(sarif.runs[0]?.tool.driver.name).toBe('code-audit');
+    expect(sarif.runs[0]?.tool.driver.name).toBe('themis');
     expect(sarif.runs[0]?.tool.driver.version).toBe('0.3.0');
     expect(sarif.runs[0]?.tool.driver.rules).toHaveLength(3);
     expect(sarif.runs[0]?.results).toHaveLength(2);
@@ -75,7 +75,7 @@ describe('buildSarif', () => {
     expect(required?.properties.requirementIds).toEqual(['REQ-001']);
     expect(required?.properties.acceptanceIds).toEqual(['AC-001']);
     expect(required?.locations[0]?.physicalLocation.artifactLocation.uri).toBe(
-      '.code-audit/checks/required-test.stdout.log',
+      '.themis/checks/required-test.stdout.log',
     );
 
     const optional = sarif.runs[0]?.results[1];

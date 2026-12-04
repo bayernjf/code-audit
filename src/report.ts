@@ -9,7 +9,7 @@ function cell(value: string): string {
 
 function markdown(report: AuditReport): string {
   const lines: string[] = [];
-  lines.push('# Code Audit Report');
+  lines.push('# Themis Audit Report');
   lines.push('');
   lines.push(`- Repo: \`${report.repoPath}\``);
   lines.push(`- Config: \`${report.configPath}\``);

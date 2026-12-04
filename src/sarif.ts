@@ -1,7 +1,7 @@
 import { relative, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { AuditReport, CheckResult } from './types.js';
-import { CODE_AUDIT_VERSION } from './version.js';
+import { THEMIS_VERSION } from './version.js';
 
 /**
  * SARIF 2.1.0 projection of an audit report.
@@ -141,9 +141,9 @@ export function buildSarif(report: AuditReport): SarifLog {
       {
         tool: {
           driver: {
-            name: 'code-audit',
-            informationUri: 'https://github.com/bayernjf/code-audit',
-            version: CODE_AUDIT_VERSION,
+            name: 'themis',
+            informationUri: 'https://github.com/bayernjf/themis',
+            version: THEMIS_VERSION,
             rules,
           },
         },

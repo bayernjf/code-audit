@@ -5,21 +5,21 @@ import { join, resolve } from 'node:path';
 import { ConfigError, loadConfig } from './config.js';
 import { runAudit } from './runner.js';
 import type { AuditReport, CheckResult } from './types.js';
-import { CODE_AUDIT_VERSION } from './version.js';
+import { THEMIS_VERSION } from './version.js';
 
-const HELP = `code-audit — run configured audit checks and write an evidence bundle.
+const HELP = `themis — run configured audit checks and write an evidence bundle.
 
 Usage:
-  code-audit [options]
-  code-audit init [--repo <path>] [--config <path>]
-  code-audit validate [--repo <path>] [--config <path>]
-  code-audit --list-profiles [--repo <path>] [--config <path>]
+  themis [options]
+  themis init [--repo <path>] [--config <path>]
+  themis validate [--repo <path>] [--config <path>]
+  themis --list-profiles [--repo <path>] [--config <path>]
 
 Options:
   --repo <path>      repository to audit (default: current directory)
   --config <path>    audit config, relative to repo (default: audit.config.json)
   --profile <name>   run only the checks listed in the named config profile
-  --out <path>       output directory, relative to repo (default: .code-audit)
+  --out <path>       output directory, relative to repo (default: .themis)
   --progress         print [running]/[done] and live child output (first 200 lines/check) on stderr
   --verbose          print the stderr tail of failed checks
   --json             stdout is one machine-readable JSON summary
@@ -58,7 +58,7 @@ function parseArgs(argv: string[]): CliOptions {
     command: 'run',
     repo: process.cwd(),
     config: 'audit.config.json',
-    out: '.code-audit',
+    out: '.themis',
     progress: false,
     verbose: false,
     json: false,
@@ -294,7 +294,7 @@ async function initConfig(options: CliOptions): Promise<void> {
   }
   process.stdout.write(`created: ${configPath}\n`);
   process.stdout.write(`check: ${String(check.id)} (${(check.argv as string[]).join(' ')})\n`);
-  process.stdout.write('next: code-audit validate && code-audit\n');
+  process.stdout.write('next: themis validate && themis\n');
 }
 
 async function validateConfig(options: CliOptions): Promise<void> {
@@ -327,7 +327,7 @@ async function main(): Promise<void> {
     return;
   }
   if (options.version) {
-    process.stdout.write(`code-audit ${CODE_AUDIT_VERSION}\n`);
+    process.stdout.write(`themis ${THEMIS_VERSION}\n`);
     return;
   }
   if (options.command === 'init') {

@@ -1,4 +1,4 @@
-# Handoff — code-audit
+# Handoff — themis
 
 ## 待办登记（标准）
 
@@ -9,7 +9,7 @@
 | id | title | status | priority | owner | next | evidence | updated |
 |---|---|---|---|---|---|---|---|
 | CA-01 | 0.3.0 推送远端并同步 main | done | p1 | owner | 0.3.0 已 push `origin/dev`，并经 PR #1（merge `2bc4949`）合入 `origin/main`；本地 `dev` 与远端一致 | `handoff.md` | 2026-11-29 |
-| CA-02 | commerce-os CI 接入审计门 | done | p1 | self | commerce-os CI 已接入 `code-audit --profile release` 门禁并上传 `.code-audit/release` evidence artifact；release 本地实测 6/6 passed | `commerce-os/.github/workflows/ci.yml` | 2026-11-29 |
+| CA-02 | commerce-os CI 接入审计门 | done | p1 | self | commerce-os CI 已接入 `themis --profile release` 门禁并上传 `.themis/release` evidence artifact；release 本地实测 6/6 passed | `commerce-os/.github/workflows/ci.yml` | 2026-11-29 |
 <!-- /tier0:todos -->
 
 0.3.0 已推送远端并经 PR #1 合入 `main`（2026-11-29 复核：本地 `dev` 与 `origin/dev` 一致，`origin/main` 含 0.3.0 提交 `305ec6e`）。release 本地实测 6/6 passed。
@@ -36,4 +36,4 @@
 
 - 2026-11-25：按 bayjf 组合级 handoff 对账建立本文件，登记两条活跃待办；未改代码。
 - 2026-11-29：复核发现 0.3.0 已 push `origin/dev` 并经 PR #1 合入 `origin/main`（merge `2bc4949`），CA-01 实为 done；更新本文件纠正过期的「领先 7 个提交未 push」描述。
-- 2026-11-29：CA-02 完成——commerce-os CI 接入 `code-audit --profile release` 门禁并上传 `.code-audit/release` evidence artifact；release 本地实测 6/6 passed。
+- 2026-11-29：CA-02 完成——commerce-os CI 接入 `themis --profile release` 门禁并上传 `.themis/release` evidence artifact；release 本地实测 6/6 passed。

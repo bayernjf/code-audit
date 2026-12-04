@@ -1,6 +1,6 @@
-# code-audit 文档索引
+# themis 文档索引
 
-> 本目录是 `code-audit` 的长期文档入口。当前状态与活跃待办以 [`../handoff.md`](../handoff.md) 为准。
+> 本目录是 `themis` 的长期文档入口。当前状态与活跃待办以 [`../handoff.md`](../handoff.md) 为准。
 > 全局文档规范：[`../../bayjf/docs/DOC-CONVENTION.md`](../../bayjf/docs/DOC-CONVENTION.md)。
 
 ## 先读
@@ -13,4 +13,4 @@
 
 | 文档 | 标题 |
 |---|---|
-| [`ui-ux-review-2026-12-01.md`](ui-ux-review-2026-12-01.md) | code-audit CLI UX 评审（2026-12-01） |
+| [`ui-ux-review-2026-12-01.md`](ui-ux-review-2026-12-01.md) | themis CLI UX 评审（2026-12-01） |

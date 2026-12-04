@@ -8,7 +8,7 @@ import { runAudit } from '../src/runner.js';
 const tempDirs: string[] = [];
 
 async function tempRepo(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'code-audit-'));
+  const dir = await mkdtemp(join(tmpdir(), 'themis-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -31,7 +31,7 @@ describe('runAudit', () => {
     const report = await runAudit({
       repoPath: repo,
       configPath: join(repo, 'audit.config.json'),
-      outDir: join(repo, '.code-audit'),
+      outDir: join(repo, '.themis'),
     });
 
     expect(report.overall).toBe('passed');
@@ -39,14 +39,14 @@ describe('runAudit', () => {
     expect(report.checks[0]?.status).toBe('passed');
     expect(report.checks[0]?.exitCode).toBe(0);
 
-    const json = JSON.parse(await readFile(join(repo, '.code-audit', 'report.json'), 'utf8')) as {
+    const json = JSON.parse(await readFile(join(repo, '.themis', 'report.json'), 'utf8')) as {
       overall: string;
     };
     expect(json.overall).toBe('passed');
-    const stdout = await readFile(join(repo, '.code-audit', 'checks', 'ok.stdout.log'), 'utf8');
+    const stdout = await readFile(join(repo, '.themis', 'checks', 'ok.stdout.log'), 'utf8');
     expect(stdout).toContain('hello audit');
 
-    const sarif = JSON.parse(await readFile(join(repo, '.code-audit', 'report.sarif'), 'utf8')) as {
+    const sarif = JSON.parse(await readFile(join(repo, '.themis', 'report.sarif'), 'utf8')) as {
       version: string;
       runs: { results: unknown[] }[];
     };
@@ -67,7 +67,7 @@ describe('runAudit', () => {
     const report = await runAudit({
       repoPath: repo,
       configPath: join(repo, 'audit.config.json'),
-      outDir: join(repo, '.code-audit'),
+      outDir: join(repo, '.themis'),
     });
 
     expect(report.overall).toBe('failed');
@@ -94,7 +94,7 @@ describe('runAudit', () => {
     const report = await runAudit({
       repoPath: repo,
       configPath: join(repo, 'audit.config.json'),
-      outDir: join(repo, '.code-audit'),
+      outDir: join(repo, '.themis'),
     });
 
     expect(report.overall).toBe('failed');
@@ -131,7 +131,7 @@ describe('runAudit', () => {
     const report = await runAudit({
       repoPath: repo,
       configPath: join(repo, 'audit.config.json'),
-      outDir: join(repo, '.code-audit'),
+      outDir: join(repo, '.themis'),
       profile: 'fast',
     });
 
@@ -165,10 +165,10 @@ describe('runAudit', () => {
     const report = await runAudit({
       repoPath: repo,
       configPath: join(repo, 'audit.config.json'),
-      outDir: join(repo, '.code-audit'),
+      outDir: join(repo, '.themis'),
     });
 
-    const stdout = await readFile(join(repo, '.code-audit', 'checks', 'ok.stdout.log'), 'utf8');
+    const stdout = await readFile(join(repo, '.themis', 'checks', 'ok.stdout.log'), 'utf8');
     const expected = createHash('sha256').update(stdout, 'utf8').digest('hex');
     expect(report.evidence.find((item) => item.stream === 'stdout')?.sha256).toBe(expected);
   });
@@ -188,7 +188,7 @@ describe('runAudit', () => {
       runAudit({
         repoPath: repo,
         configPath: join(repo, 'audit.config.json'),
-        outDir: join(repo, '.code-audit'),
+        outDir: join(repo, '.themis'),
         profile: 'release',
       }),
     ).rejects.toThrow(/available: fast, full/);
@@ -216,7 +216,7 @@ describe('runAudit', () => {
     await runAudit({
       repoPath: repo,
       configPath: join(repo, 'audit.config.json'),
-      outDir: join(repo, '.code-audit'),
+      outDir: join(repo, '.themis'),
       onCheckOutput: (check, stream, line) => events.push(`output:${check.id}:${stream}:${line}`),
       onCheckEnd: (result) => events.push(`end:${result.id}:${result.status}`),
     });
@@ -242,7 +242,7 @@ describe('runAudit', () => {
     await runAudit({
       repoPath: repo,
       configPath: join(repo, 'audit.config.json'),
-      outDir: join(repo, '.code-audit'),
+      outDir: join(repo, '.themis'),
       onCheckStart: (check, index, total) => events.push(`start:${check.id}:${index + 1}/${total}`),
       onCheckEnd: (result, index, total) => events.push(`end:${result.id}:${result.status}:${index + 1}/${total}`),
     });

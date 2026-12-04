@@ -1,1 +1,1 @@
-export const CODE_AUDIT_VERSION = '0.3.0';
+export const THEMIS_VERSION = '0.3.0';
